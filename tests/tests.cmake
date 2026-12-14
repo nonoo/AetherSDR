@@ -4778,7 +4778,7 @@ add_executable(window_video_recorder_test
     $<TARGET_OBJECTS:aether_test_log_manager>
     $<TARGET_OBJECTS:aether_test_async_log_writer>
     src/core/Resampler.cpp
-    src/models/SliceModel.cpp
+    $<TARGET_OBJECTS:aether_test_slice_model>
     src/core/DigitalVoiceModeRegistry.cpp
 )
 if(WIN32)
