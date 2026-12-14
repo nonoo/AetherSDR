@@ -114,6 +114,30 @@ QIcon buildAppMenuIcon(const QWidget* widget)
     return icon;
 }
 
+// Build an 8×8 record dot in the theme's danger red.  Painted, not a text
+// glyph: no emoji face is guaranteed in the title-bar font, and a missing
+// glyph would drop the dot from the button.  One pixmap per common device
+// pixel ratio, same as the menu glyph.
+QIcon buildRecordDotIcon(const QWidget* widget)
+{
+    const QColor dot = ThemeManager::instance().color(
+        widget, QStringLiteral("color.accent.danger"));
+    QIcon icon;
+    for (const qreal dpr : {1.0, 2.0, 3.0}) {
+        QPixmap pm(QSize(8, 8) * dpr);
+        pm.setDevicePixelRatio(dpr);
+        pm.fill(Qt::transparent);
+        QPainter p(&pm);
+        p.setRenderHint(QPainter::Antialiasing, true);
+        p.setPen(Qt::NoPen);
+        p.setBrush(dot);
+        p.drawEllipse(QRectF(0.5, 0.5, 7.0, 7.0));
+        p.end();
+        icon.addPixmap(pm);
+    }
+    return icon;
+}
+
 // Build a 16×18 pop-out indicator: hollow square (the main waterfall
 // window) on the left, with a smaller filled rectangle to its right
 // representing the applet panel detached into its own window.  The
@@ -388,10 +412,12 @@ TitleBar::TitleBar(QWidget* parent)
     });
 
     // Record toggle
-    m_recordBtn = new QPushButton("🎬 REC");
+    m_recordBtn = new QPushButton(tr("REC"));
     m_recordBtn->setCheckable(true);
     m_recordBtn->setFixedHeight(22);
     m_recordBtn->setFixedWidth(70);
+    m_recordBtn->setIcon(buildRecordDotIcon(m_recordBtn));
+    m_recordBtn->setIconSize(QSize(8, 8));
     m_recordBtn->setAccessibleName(tr("Record"));
     m_recordBtn->setAccessibleDescription(tr("Toggle recording of the AetherSDR window"));
     m_recordBtn->setToolTip(tr("Record the AetherSDR window to an MP4 video file"));
@@ -649,6 +675,7 @@ TitleBar::TitleBar(QWidget* parent)
     connect(&ThemeManager::instance(), &ThemeManager::themeChanged, this, [this]() {
         applyBarStyle();
         if (m_appMenuBtn) m_appMenuBtn->setIcon(buildAppMenuIcon(m_appMenuBtn));
+        if (m_recordBtn) m_recordBtn->setIcon(buildRecordDotIcon(m_recordBtn));
         applyAudioIcon(m_speakerBtn, AudioIcon::Speaker, m_speakerBtn->isChecked());
         applyAudioIcon(m_headphoneBtn, AudioIcon::Headphone, m_headphoneBtn->isChecked());
         setAppletDockState(m_appletPanelVisible, m_appletPanelDockedLeft);
